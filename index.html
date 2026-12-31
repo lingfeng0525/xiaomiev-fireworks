@@ -4,293 +4,263 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#080914">
-  <meta name="description" content="和小米汽车一起迎接 2027。点亮夜空、选一首歌，许下新年愿望。">
-  <title>新年快乐 2027 · 与小米同行</title>
+  <title>新年焰火</title>
   <style>
     :root {
       color-scheme: dark;
       font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
-      --ink: #f7f3ff;
-      --muted: #a7a4bc;
-      --gold: #ffd98a;
-      --glass: rgba(15, 15, 31, .76);
+      background: #080914;
+      color: #f7f3ff;
     }
     * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
     body {
-      margin: 0;
       min-width: 320px;
-      min-height: 100svh;
-      overflow-x: hidden;
-      color: var(--ink);
       background:
         radial-gradient(ellipse at 50% 78%, rgba(52, 50, 119, .34), transparent 49%),
         radial-gradient(ellipse at 80% 8%, rgba(115, 45, 98, .18), transparent 40%),
         linear-gradient(160deg, #090a18 4%, #111126 58%, #080914 100%);
     }
-    button, input { font: inherit; }
-    button { color: inherit; }
+    button, select, input { font: inherit; }
+    button, select { color: inherit; }
+    #scene {
+      position: fixed;
+      z-index: 1;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .vehicle-picture {
+      display: none;
+      position: absolute;
+      inset: 0;
+      width: min(100vw, 1720px);
+      height: min(88svh, 960px);
+      margin: auto;
+      overflow: hidden;
+    }
+    .vehicle-picture.active { display: block; }
+    .vehicle-picture picture, .vehicle-picture img {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .vehicle-picture img {
+      object-fit: contain;
+      object-position: center;
+    }
+    #scene-shade {
+      position: fixed;
+      z-index: 2;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at center, transparent 30%, rgba(8,9,20,.13) 72%, rgba(8,9,20,.58) 100%),
+        linear-gradient(180deg, rgba(8,9,20,.14), transparent 24%, transparent 76%, rgba(8,9,20,.28));
+    }
     #fireworks {
       position: fixed;
+      z-index: 3;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 0;
-    }
-    .grain {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      opacity: .16;
-      background-image: radial-gradient(rgba(255,255,255,.55) .55px, transparent .7px);
-      background-size: 4px 4px;
-      mask-image: linear-gradient(transparent, #000 45%, transparent);
     }
     .toolbar {
       position: fixed;
-      inset: 0 0 auto;
       z-index: 5;
+      inset: 0 0 auto;
       display: flex;
       justify-content: center;
-      padding: max(14px, env(safe-area-inset-top)) 20px 0;
-      transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .35s;
+      padding: max(12px, env(safe-area-inset-top)) 16px 0;
+      transition: transform .42s cubic-bezier(.2,.8,.2,1), opacity .32s;
     }
     .toolbar-inner {
-      width: min(1120px, 100%);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 12px 10px 18px;
-      border: 1px solid rgba(255,255,255,.13);
-      border-radius: 20px;
-      background: var(--glass);
-      box-shadow: 0 12px 40px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.06);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      justify-content: center;
+      gap: 7px;
+      max-width: 100%;
+      padding: 8px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 17px;
+      background: rgba(13,14,29,.72);
+      box-shadow: 0 12px 40px rgba(0,0,0,.25), inset 0 1px rgba(255,255,255,.06);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
     }
-    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
-    .brand-mark {
-      width: 34px; height: 34px; flex: 0 0 auto; display: grid; place-items: center;
-      border-radius: 11px; color: #171326; background: linear-gradient(145deg, #ffeab9, #eab75f);
-      font-size: 14px; font-weight: 900; box-shadow: 0 0 18px rgba(255,212,133,.25);
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-width: 0;
     }
-    .brand-text { font-size: 13px; font-weight: 650; letter-spacing: .04em; white-space: nowrap; }
-    .toolbar-controls { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
-    .tool-button, .audio-picker {
-      min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 0 13px; border: 1px solid rgba(255,255,255,.13); border-radius: 12px;
-      background: rgba(255,255,255,.055); color: #f5f2ff; cursor: pointer;
+    .tool-button, .icon-picker, .toolbar-select {
+      flex: 0 0 auto;
+      height: 38px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 11px;
+      color: #f5f2ff;
+      background: rgba(255,255,255,.055);
+    }
+    .tool-button, .icon-picker {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      padding: 0;
+      cursor: pointer;
       transition: background .2s, border-color .2s, transform .2s;
     }
-    .tool-button:hover, .audio-picker:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.3); }
-    .tool-button:active, .audio-picker:active { transform: scale(.97); }
-    .tool-button:disabled { opacity: .44; cursor: not-allowed; }
-    .audio-picker input { display: none; }
-    .audio-picker.disabled { opacity: .55; cursor: not-allowed; }
-    .track-select {
-      width: 136px; min-height: 36px; padding: 0 8px; overflow: hidden; text-overflow: ellipsis;
-      border: 1px solid rgba(255,255,255,.13); border-radius: 11px; outline: none;
-      color: #eeeafa; background: #19192b; font-size: 11px; cursor: pointer;
+    .tool-button:hover, .icon-picker:hover, .toolbar-select:hover {
+      border-color: rgba(255,255,255,.32);
+      background-color: rgba(255,255,255,.12);
     }
-    .track-select:disabled { opacity: .48; cursor: not-allowed; }
+    .tool-button:active, .icon-picker:active { transform: scale(.96); }
+    .tool-button:disabled { opacity: .4; cursor: not-allowed; }
+    .icon-picker input { display: none; }
+    .toolbar-select {
+      min-width: 0;
+      padding: 0 8px;
+      outline: none;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    #model-select { width: 124px; }
+    #track-select { width: 110px; }
     .toolbar-wake {
-      position: fixed; top: max(10px, env(safe-area-inset-top)); right: 18px; z-index: 6;
-      width: 42px; height: 34px; display: grid; place-items: center;
-      border: 1px solid rgba(255,255,255,.15); border-radius: 0 0 12px 12px;
-      background: rgba(15,15,31,.85); backdrop-filter: blur(12px); cursor: pointer;
-      opacity: 0; transform: translateY(-12px); pointer-events: none; transition: .3s;
+      position: fixed;
+      top: max(8px, env(safe-area-inset-top));
+      right: 15px;
+      z-index: 6;
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 34px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 0 0 12px 12px;
+      background: rgba(13,14,29,.84);
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-12px);
+      transition: .28s;
     }
-    body.toolbar-hidden .toolbar { transform: translateY(calc(-100% - 14px)); opacity: 0; pointer-events: none; }
-    body.toolbar-hidden .toolbar-wake { opacity: 1; transform: translateY(0); pointer-events: auto; }
-    main {
-      position: relative; z-index: 1; min-height: 100svh; width: min(1180px, 100%);
-      margin: auto; padding: 94px 26px max(34px, env(safe-area-inset-bottom));
-      display: flex; flex-direction: column; align-items: center;
+    body.toolbar-hidden .toolbar {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(calc(-100% - 14px));
     }
-    .hero { text-align: center; position: relative; z-index: 2; }
-    .eyebrow {
-      margin: 0 0 11px; color: var(--gold); font-size: 11px; letter-spacing: .34em;
-      text-transform: uppercase; text-shadow: 0 0 24px rgba(255,216,145,.35);
+    body.toolbar-hidden .toolbar-wake {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
     }
-    h1 {
-      margin: 0; font-size: clamp(42px, 8vw, 82px); line-height: 1.08; letter-spacing: .06em;
-      font-weight: 800; background: linear-gradient(180deg, #fff8e9 6%, #ffd989 52%, #ffb978 100%);
-      color: transparent; background-clip: text; -webkit-background-clip: text;
-      filter: drop-shadow(0 8px 35px rgba(255,187,115,.16));
-    }
-    .subtitle { margin: 12px 0 0; color: #d7d0e7; font-size: clamp(13px, 2vw, 16px); letter-spacing: .16em; }
-    .countdown {
-      margin: 22px 0 0; display: inline-flex; align-items: center; gap: 10px;
-      padding: 9px 16px; border: 1px solid rgba(255,221,158,.18); border-radius: 99px;
-      color: #f6e8ce; background: rgba(255,221,158,.055); font-size: 13px;
-      letter-spacing: .06em; font-variant-numeric: tabular-nums;
-    }
-    .countdown-dot { width: 6px; height: 6px; border-radius: 50%; background: #ffcd76; box-shadow: 0 0 12px #ffcd76; }
-    .stage {
-      position: relative; width: min(100%, 990px); margin-top: clamp(4px, 2vh, 24px);
-      height: clamp(245px, 41vw, 430px); display: grid; place-items: center;
-      isolation: isolate;
-    }
-    .stage::before {
-      content: ""; position: absolute; z-index: -1; width: 76%; height: 40%; bottom: 8%;
-      border-radius: 50%; background: rgba(115,115,255,.14); filter: blur(52px);
-    }
-    #car-canvas { width: 100%; height: 100%; display: block; }
-    .model-label {
-      position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%);
-      white-space: nowrap; color: rgba(236,232,255,.7); font-size: 11px; letter-spacing: .22em;
-    }
-    .model-label strong { color: #fff3d4; font-weight: 600; }
-    .section-heading {
-      align-self: flex-start; margin: 8px 0 10px 3px; color: rgba(236,232,255,.56);
-      font-size: 10px; letter-spacing: .25em;
-    }
-    .model-list {
-      width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px;
-    }
-    .model-option {
-      position: relative; min-height: 67px; padding: 13px 10px 11px; overflow: hidden;
-      border: 1px solid rgba(255,255,255,.12); border-radius: 15px;
-      color: #e8e4f2; background: rgba(255,255,255,.035); text-align: center; cursor: pointer;
-      transition: .22s ease;
-    }
-    .model-option:hover { border-color: rgba(255,218,153,.48); background: rgba(255,255,255,.07); }
-    .model-option[aria-pressed="true"] {
-      border-color: rgba(255,218,153,.8); color: #ffe2aa;
-      background: linear-gradient(145deg, rgba(255,220,163,.12), rgba(255,255,255,.035));
-      box-shadow: 0 0 24px rgba(255,205,127,.1), inset 0 0 18px rgba(255,216,145,.04);
-    }
-    .model-option[aria-pressed="true"]::after {
-      content: ""; position: absolute; top: 0; left: 25%; right: 25%; height: 1px;
-      background: linear-gradient(90deg, transparent, #ffdb9a, transparent);
-    }
-    .model-name { display: block; font-size: 14px; font-weight: 650; letter-spacing: .02em; }
-    .model-kind { display: block; margin-top: 5px; color: #9c97b0; font-size: 10px; }
-    .model-note {
-      width: 100%; margin: 9px 1px 0; color: rgba(205,200,220,.55); font-size: 10px; line-height: 1.6;
-    }
-    .wish {
-      margin-top: 20px; color: rgba(235,229,246,.64); font-size: 12px; letter-spacing: .13em; text-align: center;
-    }
-    .wish span { color: #ffdb9a; }
-    .audio-status {
-      position: fixed; z-index: 4; left: 50%; bottom: max(18px, env(safe-area-inset-bottom));
-      transform: translate(-50%, 14px); opacity: 0; pointer-events: none;
-      max-width: calc(100vw - 28px); padding: 10px 16px; overflow: hidden; white-space: nowrap;
-      text-overflow: ellipsis; border: 1px solid rgba(255,255,255,.14); border-radius: 99px;
-      color: #f4edff; background: rgba(15,15,31,.88); box-shadow: 0 6px 24px #0005;
-      backdrop-filter: blur(14px); transition: .3s;
-    }
-    .audio-status.visible { transform: translate(-50%, 0); opacity: 1; }
     .visually-hidden {
-      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-      overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
     }
-    @media (max-width: 700px) {
-      .toolbar { padding-inline: 10px; }
-      .toolbar-inner { padding: 8px 9px 8px 12px; border-radius: 16px; gap: 8px; }
-      .brand { gap: 8px; }
-      .brand-mark { width: 31px; height: 31px; border-radius: 10px; }
-      .brand-text { font-size: 11px; }
-      .tool-button, .audio-picker { min-height: 36px; padding-inline: 10px; font-size: 12px; }
-      .track-select { width: 76px; min-height: 34px; padding: 0 4px; font-size: 10px; }
-      .button-label { display: none; }
-      main { padding: 102px 16px max(30px, env(safe-area-inset-bottom)); }
-      .stage { height: clamp(230px, 64vw, 350px); margin-top: 8px; }
-      .model-list { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
-      .model-option { min-height: 61px; padding: 11px 6px 8px; }
-      .model-name { font-size: 13px; }
-      .model-kind { font-size: 9px; }
-      .model-note { font-size: 9px; }
-      .wish { line-height: 1.8; }
+    @media (max-width: 520px) {
+      .toolbar { padding-inline: 8px; }
+      .toolbar-inner, .toolbar-controls { gap: 4px; }
+      .toolbar-inner { padding: 6px; border-radius: 14px; }
+      .tool-button, .icon-picker, .toolbar-select { height: 34px; border-radius: 9px; }
+      .tool-button, .icon-picker { width: 34px; }
+      #model-select { width: 92px; padding-inline: 5px; font-size: 11px; }
+      #track-select { width: 78px; padding-inline: 5px; font-size: 10px; }
+      .vehicle-picture { width: 100vw; height: 84svh; }
     }
-    @media (max-width: 390px) {
-      .brand-text { max-width: 82px; overflow: hidden; text-overflow: ellipsis; }
-      .toolbar-controls { gap: 5px; }
-      .track-select { width: 66px; }
-      .model-list { grid-template-columns: repeat(2, minmax(0,1fr)); }
-      .model-option:last-child { grid-column: span 2; }
+    @media (max-width: 375px) {
+      .toolbar { padding-inline: 5px; }
+      .toolbar-inner, .toolbar-controls { gap: 3px; }
+      .toolbar-inner { padding: 5px; }
+      .tool-button, .icon-picker, .toolbar-select { height: 31px; }
+      .tool-button, .icon-picker { width: 31px; }
+      #model-select { width: 74px; }
+      #track-select { width: 62px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
     }
   </style>
 </head>
 <body>
+  <main id="scene" aria-label="小米汽车与新年焰火">
+    <figure class="vehicle-picture active" data-model="su7">
+      <picture>
+        <source media="(max-width: 760px)" srcset="https://s1.xiaomiev.com/activity-outer-assets/0328/images/su7_20260319/m/6-1.png?x-fds-process=image/resize,w_1080,f_webp,q_88">
+        <img src="https://s1.xiaomiev.com/activity-outer-assets/0328/images/su7_20260319/pc/6-1.png?x-fds-process=image/resize,w_1600,f_webp,q_88" alt="小米 SU7，卡布里蓝" fetchpriority="high">
+      </picture>
+    </figure>
+    <figure class="vehicle-picture" data-model="su7-ultra">
+      <picture>
+        <source media="(max-width: 760px)" srcset="https://s1.xiaomiev.com/activity-outer-assets/0328/images/su7_ultra_20250227/m/5.jpg?x-fds-process=image/resize,w_1080,f_webp,q_88">
+        <img src="https://s1.xiaomiev.com/activity-outer-assets/0328/images/su7_ultra_20250227/pc/5.jpg?x-fds-process=image/resize,w_1600,f_webp,q_88" alt="小米 SU7 Ultra，闪电黄">
+      </picture>
+    </figure>
+    <figure class="vehicle-picture" data-model="yu7">
+      <picture>
+        <source media="(max-width: 760px)" srcset="https://s1.xiaomiev.com/activity-outer-assets/0328/images/yu7_20260521/m/5-10.jpg?x-fds-process=image/resize,w_1080,f_webp,q_88">
+        <img src="https://s1.xiaomiev.com/activity-outer-assets/0328/images/yu7_20260521/pc/5-10.jpg?x-fds-process=image/resize,w_1600,f_webp,q_88" alt="小米 YU7，靛石绿">
+      </picture>
+    </figure>
+    <figure class="vehicle-picture" data-model="yu7-gt">
+      <picture>
+        <source media="(max-width: 760px)" srcset="https://s1.xiaomiev.com/activity-outer-assets/0328/images/yu7_20260521/m/7.jpg?x-fds-process=image/resize,w_1080,f_webp,q_88">
+        <img src="https://s1.xiaomiev.com/activity-outer-assets/0328/images/yu7_20260521/pc/7.jpg?x-fds-process=image/resize,w_1600,f_webp,q_88" alt="小米 YU7 GT，车厘子红">
+      </picture>
+    </figure>
+    <figure class="vehicle-picture" data-model="skynomad">
+      <picture>
+        <source media="(max-width: 760px)" srcset="https://s1.xiaomiev.com/activity-outer-assets/0328/images/n90/m/1.jpg?x-fds-process=image/resize,w_1080,f_webp,q_88">
+        <img src="https://s1.xiaomiev.com/activity-outer-assets/0328/images/n90/pc/1.jpg?x-fds-process=image/resize,w_1600,f_webp,q_88" alt="小米澎程 N90 Max，SKYNOMAD，远山青">
+      </picture>
+    </figure>
+  </main>
+  <div id="scene-shade" aria-hidden="true"></div>
   <canvas id="fireworks" aria-hidden="true"></canvas>
-  <div class="grain" aria-hidden="true"></div>
   <header class="toolbar" id="toolbar">
     <div class="toolbar-inner">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">米</div>
-        <div class="brand-text">小米汽车 · 新年特别场</div>
-      </div>
       <div class="toolbar-controls">
-        <label class="audio-picker" id="audio-picker-label" title="选择一首或多首本地音乐">
-          <span aria-hidden="true">♫</span><span class="button-label">添加音乐</span>
-          <input id="audio-files" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac" multiple aria-label="选择本地音乐文件">
+        <label class="icon-picker" aria-label="添加本地音乐">
+          <span aria-hidden="true">♫</span>
+          <input id="audio-files" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac" multiple aria-label="选择一首或多首本地音乐">
         </label>
-        <select class="track-select" id="track-select" aria-label="选择已添加的音乐" disabled>
-          <option value="">音乐列表</option>
+        <select class="toolbar-select" id="track-select" aria-label="选择音乐" disabled>
+          <option value="">♫</option>
         </select>
         <button class="tool-button" id="previous-button" type="button" aria-label="上一首" disabled>‹</button>
         <button class="tool-button" id="play-button" type="button" aria-label="播放音乐" disabled>
-          <span id="play-icon" aria-hidden="true">▶</span><span class="button-label" id="play-label">播放</span>
+          <span id="play-icon" aria-hidden="true">▶</span>
         </button>
         <button class="tool-button" id="next-button" type="button" aria-label="下一首" disabled>›</button>
+        <select class="toolbar-select" id="model-select" aria-label="选择车型">
+          <option value="su7">SU7</option>
+          <option value="su7-ultra">SU7 Ultra</option>
+          <option value="yu7">YU7</option>
+          <option value="yu7-gt">YU7 GT</option>
+          <option value="skynomad">SKYNOMAD</option>
+        </select>
         <button class="tool-button" id="fullscreen-button" type="button" aria-label="进入全屏">
-          <span aria-hidden="true">⛶</span><span class="button-label">全屏</span>
+          <span id="fullscreen-icon" aria-hidden="true">⛶</span>
         </button>
       </div>
     </div>
   </header>
-  <button class="toolbar-wake" id="toolbar-wake" type="button" aria-label="显示工具栏">⌄</button>
-  <main>
-    <section class="hero" aria-label="新年倒计时">
-      <p class="eyebrow">A NEW JOURNEY BEGINS</p>
-      <h1>新年快乐</h1>
-      <p class="subtitle">与热爱同行，驶向崭新的一年</p>
-      <div class="countdown" aria-live="polite">
-        <span class="countdown-dot" aria-hidden="true"></span>
-        <span id="countdown-text">正在计算新年倒计时</span>
-      </div>
-    </section>
-    <section class="stage" aria-label="小米汽车展示">
-      <canvas id="car-canvas" role="img" aria-label="小米 SU7 汽车原创插画"></canvas>
-      <div class="model-label" id="model-label"><strong>小米 SU7</strong>　·　原创 Canvas 插画</div>
-    </section>
-    <h2 class="section-heading">选择你的新年座驾</h2>
-    <nav class="model-list" id="model-list" aria-label="选择车型">
-      <button class="model-option" type="button" data-model="su7" aria-pressed="true">
-        <span class="model-name">SU7</span><span class="model-kind">纯电轿跑</span>
-      </button>
-      <button class="model-option" type="button" data-model="su7-ultra" aria-pressed="false">
-        <span class="model-name">SU7 Ultra</span><span class="model-kind">高性能轿跑</span>
-      </button>
-      <button class="model-option" type="button" data-model="yu7" aria-pressed="false">
-        <span class="model-name">YU7</span><span class="model-kind">纯电 SUV</span>
-      </button>
-      <button class="model-option" type="button" data-model="yu7-gt" aria-pressed="false">
-        <span class="model-name">YU7 GT</span><span class="model-kind">纯电 GT SUV</span>
-      </button>
-      <button class="model-option" type="button" data-model="skynomad" aria-pressed="false">
-        <span class="model-name">SKYNOMAD</span><span class="model-kind">N90 Max 三排旗舰</span>
-      </button>
-    </nav>
-    <p class="model-note">
-      原创 Canvas 示意插画，未复制官网图片：
-      <a href="https://www.xiaomiev.com/su7" target="_blank" rel="noreferrer">SU7</a> ·
-      <a href="https://www.xiaomiev.com/ultra" target="_blank" rel="noreferrer">SU7 Ultra</a> ·
-      <a href="https://www.xiaomiev.com/yu7" target="_blank" rel="noreferrer">YU7</a> ·
-      <a href="https://www.xiaomiev.com/skynomad/n90" target="_blank" rel="noreferrer">SKYNOMAD / N90 Max</a>。
-      YU7 与 YU7 GT 使用同一官网车型页，插画按可见的车型差异分别绘制。
-    </p>
-    <p class="wish">愿每一段旅程都<span>平安、闪耀</span>，愿新的一年满载心动与惊喜。</p>
-  </main>
+  <button class="toolbar-wake" id="toolbar-wake" type="button" aria-label="显示工具栏" title="显示工具栏">⌄</button>
   <audio id="audio-player" preload="none"></audio>
-  <div class="audio-status" id="audio-status" aria-live="polite"></div>
+  <span id="screen-reader-status" class="visually-hidden" aria-live="polite"></span>
 
   <script>
     (() => {
@@ -298,540 +268,50 @@
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const fireCanvas = document.getElementById("fireworks");
       const fireCtx = fireCanvas.getContext("2d");
-      const carCanvas = document.getElementById("car-canvas");
-      const carCtx = carCanvas.getContext("2d");
-      const countdownText = document.getElementById("countdown-text");
-      const modelLabel = document.getElementById("model-label");
-      const modelList = document.getElementById("model-list");
+      const modelSelect = document.getElementById("model-select");
+      const vehiclePictures = Array.from(document.querySelectorAll(".vehicle-picture"));
       const audioFiles = document.getElementById("audio-files");
       const audioPlayer = document.getElementById("audio-player");
       const playButton = document.getElementById("play-button");
       const playIcon = document.getElementById("play-icon");
-      const playLabel = document.getElementById("play-label");
       const trackSelect = document.getElementById("track-select");
       const previousButton = document.getElementById("previous-button");
       const nextButton = document.getElementById("next-button");
-      const audioStatus = document.getElementById("audio-status");
-      let selectedModel = "su7";
-      let lastWidth = 0;
-      let lastHeight = 0;
+      const screenReaderStatus = document.getElementById("screen-reader-status");
       let audioQueue = [];
       let currentTrack = 0;
-      let toastTimer;
+      let toolbarTimer;
       const objectUrls = new Set();
-      const modelNames = {
-        su7: "小米 SU7",
-        "su7-ultra": "小米 SU7 Ultra",
-        yu7: "小米 YU7",
-        "yu7-gt": "小米 YU7 GT",
-        skynomad: "小米澎程 N90 Max · SKYNOMAD"
-      };
+      let lastWidth = 0;
+      let lastHeight = 0;
 
-      function resizeCanvases() {
-        const ratio = Math.min(window.devicePixelRatio || 1, 2);
-        const fireWidth = window.innerWidth;
-        const fireHeight = window.innerHeight;
-        if (fireWidth !== lastWidth || fireHeight !== lastHeight) {
-          fireCanvas.width = Math.round(fireWidth * ratio);
-          fireCanvas.height = Math.round(fireHeight * ratio);
-          fireCanvas.style.width = fireWidth + "px";
-          fireCanvas.style.height = fireHeight + "px";
-          fireCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
-          lastWidth = fireWidth;
-          lastHeight = fireHeight;
-        }
-        const rect = carCanvas.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const width = Math.round(rect.width * ratio);
-        const height = Math.round(rect.height * ratio);
-        if (carCanvas.width !== width || carCanvas.height !== height) {
-          carCanvas.width = width;
-          carCanvas.height = height;
-          carCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
-          drawSelectedCar();
-        }
-      }
-
-      function drawWheel(ctx, x, y, radius, glow) {
-        ctx.save();
-        ctx.shadowColor = glow;
-        ctx.shadowBlur = 18;
-        ctx.beginPath();
-        ctx.ellipse(x, y, radius * 1.08, radius * .99, 0, 0, Math.PI * 2);
-        ctx.fillStyle = "#080910";
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        const tire = ctx.createRadialGradient(x, y, radius * .35, x, y, radius);
-        tire.addColorStop(0, "#39404d");
-        tire.addColorStop(.7, "#171b24");
-        tire.addColorStop(1, "#08090f");
-        ctx.beginPath();
-        ctx.arc(x, y, radius * .82, 0, Math.PI * 2);
-        ctx.fillStyle = tire;
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(x, y, radius * .62, 0, Math.PI * 2);
-        const rim = ctx.createRadialGradient(x - radius * .2, y - radius * .2, 1, x, y, radius * .64);
-        rim.addColorStop(0, "#f1f0eb");
-        rim.addColorStop(.36, "#7b8490");
-        rim.addColorStop(.68, "#303744");
-        rim.addColorStop(1, "#151923");
-        ctx.fillStyle = rim;
-        ctx.fill();
-        ctx.strokeStyle = "rgba(231,239,250,.66)";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(x, y, radius * .68, 0, Math.PI * 2);
-        ctx.stroke();
-        for (let i = 0; i < 10; i++) {
-          const angle = i * Math.PI / 5;
-          ctx.beginPath();
-          ctx.moveTo(x + Math.cos(angle) * radius * .18, y + Math.sin(angle) * radius * .18);
-          ctx.lineTo(x + Math.cos(angle + .18) * radius * .56, y + Math.sin(angle + .18) * radius * .56);
-          ctx.strokeStyle = i % 2 ? "#242a34" : "#c9ced3";
-          ctx.lineWidth = radius * .085;
-          ctx.lineCap = "round";
-          ctx.stroke();
-        }
-        ctx.beginPath();
-        ctx.arc(x, y, radius * .17, 0, Math.PI * 2);
-        ctx.fillStyle = "#d9dce1";
-        ctx.fill();
-        ctx.restore();
-      }
-
-      function drawVehicle(ctx, width, height, model) {
-        const scale = Math.min(width / 1000, height / 460);
-        const left = (width - 1000 * scale) / 2;
-        const top = (height - 460 * scale) / 2;
-        ctx.save();
-        ctx.translate(left, top);
-        ctx.scale(scale, scale);
-        const van = model === "skynomad";
-        const gt = model === "yu7-gt";
-        const suv = model === "yu7" || gt || van;
-        const ultra = model === "su7-ultra";
-        const wheelY = van ? 350 : gt ? 350 : suv ? 348 : 365;
-        const radius = van ? 72 : gt ? 72 : suv ? 69 : ultra ? 68 : 64;
-
-        const ground = ctx.createRadialGradient(520, 386, 20, 520, 386, 380);
-        ground.addColorStop(0, ultra || gt ? "rgba(160,66,79,.32)" : "rgba(84,101,186,.31)");
-        ground.addColorStop(1, "rgba(14,15,28,0)");
-        ctx.fillStyle = ground;
-        ctx.beginPath();
-        ctx.ellipse(510, 386, 420, 73, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.save();
-        ctx.shadowColor = "rgba(0,0,0,.75)";
-        ctx.shadowBlur = 28;
-        ctx.beginPath();
-        ctx.ellipse(500, 372, 380, 23, 0, 0, Math.PI * 2);
-        ctx.fillStyle = "#080910";
-        ctx.fill();
-        ctx.restore();
-
-        // The silhouette, roof arc, glass, wheel positions and aero pieces are model-specific.
-        drawWheel(ctx, 257, wheelY, radius, ultra || gt ? "#ff5864" : van ? "#7bd9e7" : "#6e91ff");
-        drawWheel(ctx, suv ? 742 : 728, wheelY, radius, van ? "#7bd9e7" : suv ? "#7bd9e7" : "#728dff");
-
-        const body = ctx.createLinearGradient(360, van ? 132 : suv ? 156 : 176, 550, 384);
-        if (ultra || gt) {
-          body.addColorStop(0, "#ffc7b1");
-          body.addColorStop(.23, gt ? "#ee6475" : "#dc4960");
-          body.addColorStop(.67, gt ? "#a72640" : "#8c1834");
-          body.addColorStop(1, gt ? "#4c1a29" : "#381422");
-        } else if (van) {
-          body.addColorStop(0, "#c9efeb");
-          body.addColorStop(.28, "#519d9d");
-          body.addColorStop(.7, "#27666e");
-          body.addColorStop(1, "#193b47");
-        } else if (suv) {
-          body.addColorStop(0, "#c8f5f3");
-          body.addColorStop(.28, "#54aeb7");
-          body.addColorStop(.7, "#277483");
-          body.addColorStop(1, "#173444");
-        } else {
-          body.addColorStop(0, "#dce9ff");
-          body.addColorStop(.24, "#7896c8");
-          body.addColorStop(.68, "#3b537d");
-          body.addColorStop(1, "#1c2943");
-        }
-        ctx.beginPath();
-        if (van) {
-          ctx.moveTo(112, 316);
-          ctx.lineTo(120, 267);
-          ctx.quadraticCurveTo(121, 244, 151, 231);
-          ctx.lineTo(165, 176);
-          ctx.quadraticCurveTo(171, 146, 205, 143);
-          ctx.lineTo(583, 143);
-          ctx.quadraticCurveTo(620, 143, 648, 168);
-          ctx.lineTo(713, 224);
-          ctx.quadraticCurveTo(770, 236, 822, 260);
-          ctx.quadraticCurveTo(872, 280, 894, 316);
-          ctx.lineTo(897, 336);
-          ctx.quadraticCurveTo(889, 351, 856, 358);
-          ctx.lineTo(811, 361);
-          ctx.quadraticCurveTo(800, 291, 742, 291);
-          ctx.quadraticCurveTo(679, 291, 672, 361);
-          ctx.lineTo(332, 363);
-          ctx.quadraticCurveTo(325, 293, 262, 293);
-          ctx.quadraticCurveTo(200, 293, 190, 359);
-          ctx.lineTo(143, 351);
-          ctx.quadraticCurveTo(116, 343, 112, 316);
-        } else if (suv) {
-          ctx.moveTo(117, 311);
-          ctx.quadraticCurveTo(127, 286, 183, 270);
-          ctx.lineTo(239, 251);
-          ctx.quadraticCurveTo(288, 187, 348, 164);
-          ctx.quadraticCurveTo(392, 149, 512, 157);
-          ctx.quadraticCurveTo(593, 161, 663, 207);
-          ctx.quadraticCurveTo(718, 231, 788, 250);
-          ctx.quadraticCurveTo(843, 267, 879, 300);
-          ctx.lineTo(894, 328);
-          ctx.quadraticCurveTo(895, 346, 870, 355);
-          ctx.lineTo(810, 360);
-          ctx.quadraticCurveTo(801, 294, 743, 293);
-          ctx.quadraticCurveTo(679, 291, 672, 359);
-          ctx.lineTo(333, 362);
-          ctx.quadraticCurveTo(327, 293, 262, 293);
-          ctx.quadraticCurveTo(199, 294, 190, 356);
-          ctx.lineTo(139, 347);
-          ctx.quadraticCurveTo(121, 338, 117, 311);
-        } else {
-          ctx.moveTo(113, 327);
-          ctx.quadraticCurveTo(119, 301, 172, 284);
-          ctx.lineTo(253, 263);
-          ctx.quadraticCurveTo(311, 205, 379, 179);
-          ctx.quadraticCurveTo(419, 164, 489, 169);
-          ctx.quadraticCurveTo(560, 171, 605, 199);
-          ctx.quadraticCurveTo(658, 228, 708, 264);
-          ctx.quadraticCurveTo(772, 275, 834, 291);
-          ctx.quadraticCurveTo(879, 302, 896, 330);
-          ctx.lineTo(891, 348);
-          ctx.quadraticCurveTo(881, 362, 840, 367);
-          ctx.quadraticCurveTo(829, 299, 764, 298);
-          ctx.quadraticCurveTo(697, 296, 687, 369);
-          ctx.lineTo(326, 370);
-          ctx.quadraticCurveTo(319, 301, 256, 301);
-          ctx.quadraticCurveTo(190, 301, 180, 364);
-          ctx.lineTo(133, 358);
-          ctx.quadraticCurveTo(116, 352, 113, 327);
-        }
-        ctx.closePath();
-        ctx.fillStyle = body;
-        ctx.shadowColor = ultra || gt ? "rgba(255,84,102,.2)" : "rgba(128,168,255,.18)";
-        ctx.shadowBlur = 22;
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = "rgba(255,255,255,.48)";
-        ctx.stroke();
-
-        const glass = ctx.createLinearGradient(390, 168, 480, 268);
-        glass.addColorStop(0, "rgba(221,241,255,.94)");
-        glass.addColorStop(.28, "rgba(75,111,157,.9)");
-        glass.addColorStop(1, "rgba(15,26,48,.98)");
-        ctx.beginPath();
-        if (van) {
-          ctx.moveTo(185, 231);
-          ctx.lineTo(197, 164);
-          ctx.quadraticCurveTo(200, 155, 217, 155);
-          ctx.lineTo(310, 154);
-          ctx.lineTo(306, 232);
-          ctx.closePath();
-          ctx.moveTo(323, 154);
-          ctx.lineTo(424, 153);
-          ctx.lineTo(425, 232);
-          ctx.lineTo(319, 232);
-          ctx.closePath();
-          ctx.moveTo(438, 153);
-          ctx.lineTo(576, 153);
-          ctx.quadraticCurveTo(602, 154, 623, 174);
-          ctx.lineTo(685, 230);
-          ctx.lineTo(439, 232);
-          ctx.closePath();
-          ctx.moveTo(644, 177);
-          ctx.quadraticCurveTo(626, 154, 597, 153);
-          ctx.lineTo(698, 224);
-          ctx.lineTo(711, 232);
-          ctx.lineTo(695, 232);
-          ctx.closePath();
-        } else if (suv) {
-          ctx.moveTo(269, 251);
-          ctx.quadraticCurveTo(315, 192, 359, 176);
-          ctx.quadraticCurveTo(400, 161, 502, 168);
-          ctx.lineTo(506, 250);
-          ctx.lineTo(370, 253);
-          ctx.lineTo(366, 255);
-          ctx.closePath();
-          ctx.moveTo(519, 169);
-          ctx.quadraticCurveTo(594, 172, 647, 212);
-          ctx.lineTo(700, 250);
-          ctx.lineTo(519, 250);
-          ctx.closePath();
-        } else {
-          ctx.moveTo(277, 257);
-          ctx.quadraticCurveTo(330, 207, 386, 188);
-          ctx.quadraticCurveTo(426, 175, 484, 180);
-          ctx.lineTo(484, 259);
-          ctx.lineTo(372, 260);
-          ctx.closePath();
-          ctx.moveTo(497, 180);
-          ctx.quadraticCurveTo(558, 181, 597, 207);
-          ctx.lineTo(678, 262);
-          ctx.lineTo(497, 260);
-          ctx.closePath();
-        }
-        ctx.fillStyle = glass;
-        ctx.fill();
-        ctx.strokeStyle = "rgba(230,242,255,.42)";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(van ? 431 : suv ? 507 : 489, van ? 145 : suv ? 162 : 174);
-        ctx.lineTo(van ? 431 : suv ? 516 : 497, 264);
-        ctx.strokeStyle = "rgba(19,24,40,.8)";
-        ctx.lineWidth = 9;
-        ctx.stroke();
-
-        // Glazing highlights and a sharply defined light signature.
-        ctx.beginPath();
-        ctx.moveTo(van ? 219 : suv ? 319 : 330, van ? 168 : suv ? 211 : 218);
-        ctx.quadraticCurveTo(390, van ? 146 : 177, van ? 570 : suv ? 470 : 462, van ? 155 : suv ? 187 : 192);
-        ctx.strokeStyle = "rgba(255,255,255,.38)";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(150, suv ? 308 : 324);
-        ctx.quadraticCurveTo(168, suv ? 299 : 314, 190, suv ? 299 : 315);
-        ctx.strokeStyle = "rgba(255,74,105,.92)";
-        ctx.lineWidth = 5;
-        ctx.shadowColor = "#ff557b";
-        ctx.shadowBlur = 15;
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(817, suv ? 286 : 301);
-        ctx.quadraticCurveTo(854, suv ? 291 : 304, 877, suv ? 310 : 321);
-        ctx.lineTo(843, suv ? 310 : 325);
-        ctx.strokeStyle = "rgba(186,239,255,.95)";
-        ctx.lineWidth = 6;
-        ctx.shadowColor = "#9ceaff";
-        ctx.shadowBlur = 18;
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-
-        // Distinct hood, doors and lower body surfacing.
-        ctx.beginPath();
-        ctx.moveTo(188, suv ? 273 : 288);
-        ctx.quadraticCurveTo(390, suv ? 280 : 291, 581, suv ? 273 : 282);
-        ctx.quadraticCurveTo(706, suv ? 266 : 276, 838, suv ? 284 : 297);
-        ctx.strokeStyle = "rgba(255,255,255,.24)";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(516, suv ? 263 : 270);
-        ctx.lineTo(514, suv ? 341 : 349);
-        ctx.moveTo(632, suv ? 262 : 270);
-        ctx.lineTo(638, suv ? 335 : 342);
-        ctx.strokeStyle = "rgba(17,24,40,.55)";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(548, suv ? 282 : 287);
-        ctx.lineTo(582, suv ? 282 : 288);
-        ctx.moveTo(661, suv ? 281 : 287);
-        ctx.lineTo(695, suv ? 284 : 290);
-        ctx.strokeStyle = "rgba(231,240,255,.74)";
-        ctx.lineWidth = 4;
-        ctx.lineCap = "round";
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(366, suv ? 350 : 359);
-        ctx.quadraticCurveTo(509, suv ? 375 : 384, 658, suv ? 350 : 359);
-        ctx.strokeStyle = ultra ? "rgba(255,200,176,.85)" : "rgba(224,238,255,.65)";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-
-        if (ultra) {
-          ctx.beginPath();
-          ctx.moveTo(143, 278);
-          ctx.lineTo(112, 262);
-          ctx.lineTo(108, 252);
-          ctx.lineTo(202, 260);
-          ctx.lineTo(208, 273);
-          ctx.closePath();
-          ctx.fillStyle = "#1c2028";
-          ctx.fill();
-          ctx.strokeStyle = "rgba(255,215,194,.7)";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(151, 270);
-          ctx.lineTo(154, 286);
-          ctx.moveTo(190, 268);
-          ctx.lineTo(193, 283);
-          ctx.strokeStyle = "#383d46";
-          ctx.lineWidth = 5;
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(230, 268);
-          ctx.lineTo(215, 252);
-          ctx.lineTo(286, 258);
-          ctx.lineTo(302, 274);
-          ctx.closePath();
-          ctx.fillStyle = "#29151d";
-          ctx.fill();
-          ctx.beginPath();
-          ctx.moveTo(337, 367);
-          ctx.lineTo(361, 383);
-          ctx.lineTo(674, 383);
-          ctx.lineTo(693, 367);
-          ctx.closePath();
-          ctx.fillStyle = "#262b35";
-          ctx.fill();
-          ctx.strokeStyle = "rgba(245,207,190,.65)";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(792, 357);
-          ctx.lineTo(897, 351);
-          ctx.lineTo(917, 363);
-          ctx.lineTo(806, 372);
-          ctx.closePath();
-          ctx.fillStyle = "#222831";
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(257, wheelY, radius * 1.04, Math.PI * 1.08, Math.PI * 1.9);
-          ctx.arc(728, wheelY, radius * 1.04, Math.PI * 1.08, Math.PI * 1.9);
-          ctx.strokeStyle = "rgba(255,202,183,.8)";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-          ctx.fillStyle = "#eee8e2";
-          ctx.font = "bold 13px system-ui, sans-serif";
-          ctx.fillText("ULTRA", 557, 326);
-        }
-        if (gt) {
-          ctx.beginPath();
-          ctx.moveTo(798, 326);
-          ctx.lineTo(892, 333);
-          ctx.lineTo(921, 349);
-          ctx.lineTo(915, 361);
-          ctx.lineTo(795, 368);
-          ctx.closePath();
-          ctx.fillStyle = "#20222b";
-          ctx.fill();
-          ctx.strokeStyle = "rgba(255,209,204,.76)";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(815, 305);
-          ctx.lineTo(836, 305);
-          ctx.lineTo(828, 332);
-          ctx.lineTo(805, 330);
-          ctx.closePath();
-          ctx.fillStyle = "#181c25";
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(262, wheelY, radius * 1.04, Math.PI * 1.08, Math.PI * 1.9);
-          ctx.arc(742, wheelY, radius * 1.04, Math.PI * 1.08, Math.PI * 1.9);
-          ctx.strokeStyle = "rgba(255,204,205,.85)";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-          ctx.fillStyle = "#fff0e8";
-          ctx.font = "bold 13px system-ui, sans-serif";
-          ctx.fillText("GT", 575, 327);
-        }
-        if (van) {
-          ctx.beginPath();
-          ctx.moveTo(197, 236);
-          ctx.quadraticCurveTo(460, 243, 813, 251);
-          ctx.strokeStyle = "rgba(255,249,230,.38)";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(443, 236);
-          ctx.lineTo(439, 342);
-          ctx.moveTo(608, 237);
-          ctx.lineTo(610, 339);
-          ctx.strokeStyle = "rgba(45,42,42,.58)";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(476, 263);
-          ctx.lineTo(523, 263);
-          ctx.moveTo(638, 263);
-          ctx.lineTo(682, 263);
-          ctx.strokeStyle = "rgba(255,246,227,.8)";
-          ctx.lineWidth = 4;
-          ctx.lineCap = "round";
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(266, 136);
-          ctx.lineTo(578, 136);
-          ctx.strokeStyle = "rgba(255,245,219,.75)";
-          ctx.lineWidth = 4;
-          ctx.stroke();
-        }
-        if (suv) {
-          ctx.beginPath();
-          ctx.moveTo(195, 270);
-          ctx.quadraticCurveTo(247, 257, 296, 257);
-          ctx.strokeStyle = "rgba(231,255,255,.5)";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(122, 329);
-          ctx.lineTo(158, 333);
-          ctx.lineTo(171, 343);
-          ctx.strokeStyle = "rgba(224,251,255,.88)";
-          ctx.lineWidth = 4;
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      function drawSelectedCar() {
-        if (!carCanvas.width || !carCanvas.height) return;
-        const ratio = Math.min(window.devicePixelRatio || 1, 2);
-        const width = carCanvas.width / ratio;
-        const height = carCanvas.height / ratio;
-        carCtx.clearRect(0, 0, width, height);
-        carCanvas.style.display = "block";
-        carCanvas.setAttribute("aria-label", modelNames[selectedModel] + "原创 Canvas 汽车插画");
-        modelLabel.innerHTML = "<strong>" + modelNames[selectedModel] + "</strong>　·　原创 Canvas 插画";
-        drawVehicle(carCtx, width, height, selectedModel);
-      }
-
-      modelList.addEventListener("click", event => {
-        const button = event.target.closest("button[data-model]");
-        if (!button) return;
-        selectedModel = button.dataset.model;
-        modelList.querySelectorAll("button[data-model]").forEach(option => {
-          option.setAttribute("aria-pressed", String(option === button));
-        });
-        drawSelectedCar();
-      });
-
-      function updateCountdown() {
-        const target = new Date(2027, 0, 1, 0, 0, 0, 0);
-        const remaining = target.getTime() - Date.now();
-        if (remaining <= 0) {
-          countdownText.textContent = "2027 新年已到 · 愿新岁皆安";
+      function selectModel(model) {
+        const selected = vehiclePictures.find(picture => picture.dataset.model === model);
+        if (!selected) {
+          screenReaderStatus.textContent = "无法显示所选车型。";
           return;
         }
-        const seconds = Math.floor(remaining / 1000);
-        const days = Math.floor(seconds / 86400);
-        const hours = Math.floor(seconds % 86400 / 3600);
-        const minutes = Math.floor(seconds % 3600 / 60);
-        const secs = seconds % 60;
-        countdownText.textContent = "距离 2027 新年还有 " + days + " 天 " +
-          String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0") +
-          ":" + String(secs).padStart(2, "0");
+        vehiclePictures.forEach(picture => picture.classList.toggle("active", picture === selected));
       }
 
-      const particles = [];
+      modelSelect.addEventListener("change", () => selectModel(modelSelect.value));
+
+      function resizeFireworks() {
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        if (width === lastWidth && height === lastHeight) return;
+        fireCanvas.width = Math.round(width * ratio);
+        fireCanvas.height = Math.round(height * ratio);
+        fireCanvas.style.width = width + "px";
+        fireCanvas.style.height = height + "px";
+        fireCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        lastWidth = width;
+        lastHeight = height;
+      }
+
       const bursts = [];
+      const rockets = [];
       let lastBurst = 0;
       function launchBurst(time) {
         if (!reduceMotion && (time - lastBurst > 850 || bursts.length === 0)) {
@@ -839,49 +319,53 @@
           const color = colors[Math.floor(Math.random() * colors.length)];
           bursts.push({
             x: window.innerWidth * (.12 + Math.random() * .76),
-            y: window.innerHeight * (.09 + Math.random() * .36),
+            y: window.innerHeight * (.08 + Math.random() * .36),
             age: 0,
             color,
-            particles: Array.from({ length: 42 }, (_, i) => {
-              const angle = Math.PI * 2 * i / 42 + (Math.random() - .5) * .09;
+            particles: Array.from({ length: 42 }, (_, index) => {
+              const angle = Math.PI * 2 * index / 42 + (Math.random() - .5) * .09;
               const speed = 1.1 + Math.random() * 3.2;
               return { x: 0, y: 0, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: .72 + Math.random() * .55 };
             })
           });
           lastBurst = time;
         }
+        if (!reduceMotion && Math.random() < .08 && rockets.length < 6) {
+          rockets.push({
+            x: window.innerWidth * (.1 + Math.random() * .8),
+            y: window.innerHeight + 4,
+            vy: -2 - Math.random() * 2,
+            life: 1
+          });
+        }
         fireCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-        if (!reduceMotion && Math.random() < .09) {
-          particles.push({ x: Math.random() * window.innerWidth, y: window.innerHeight + 4, vy: -2 - Math.random() * 2, life: 1 });
+        for (let index = rockets.length - 1; index >= 0; index--) {
+          const rocket = rockets[index];
+          rocket.y += rocket.vy;
+          rocket.life -= .008;
+          fireCtx.fillStyle = "rgba(255,222,171," + Math.max(0, rocket.life) + ")";
+          fireCtx.fillRect(rocket.x, rocket.y, 2, 4);
+          if (rocket.life <= 0 || rocket.y < window.innerHeight * .05) rockets.splice(index, 1);
         }
-        for (let i = particles.length - 1; i >= 0; i--) {
-          const p = particles[i];
-          p.y += p.vy;
-          p.life -= .008;
-          fireCtx.fillStyle = "rgba(255,222,171," + Math.max(0, p.life) + ")";
-          fireCtx.fillRect(p.x, p.y, 2, 2);
-          if (p.life <= 0 || p.y < 0) particles.splice(i, 1);
-        }
-        for (let i = bursts.length - 1; i >= 0; i--) {
-          const burst = bursts[i];
+        for (let index = bursts.length - 1; index >= 0; index--) {
+          const burst = bursts[index];
           burst.age += .016;
-          for (const p of burst.particles) {
-            p.x += p.vx;
-            p.y += p.vy;
-            p.vx *= .986;
-            p.vy = p.vy * .986 + .025;
-            const alpha = Math.max(0, 1 - burst.age / p.life);
+          for (const particle of burst.particles) {
+            particle.x += particle.vx;
+            particle.y += particle.vy;
+            particle.vx *= .986;
+            particle.vy = particle.vy * .986 + .025;
+            const alpha = Math.max(0, 1 - burst.age / particle.life);
             fireCtx.beginPath();
-            fireCtx.arc(burst.x + p.x, burst.y + p.y, 1.4, 0, Math.PI * 2);
+            fireCtx.arc(burst.x + particle.x, burst.y + particle.y, 1.4, 0, Math.PI * 2);
             fireCtx.fillStyle = "rgba(" + burst.color + "," + alpha + ")";
             fireCtx.fill();
           }
-          if (burst.age > 1.3) bursts.splice(i, 1);
+          if (burst.age > 1.3) bursts.splice(index, 1);
         }
         if (!reduceMotion) window.requestAnimationFrame(launchBurst);
       }
 
-      let toolbarTimer;
       function showToolbar() {
         document.body.classList.remove("toolbar-hidden");
         window.clearTimeout(toolbarTimer);
@@ -897,29 +381,20 @@
         if (!document.hidden) showToolbar();
       });
 
-      function showAudioStatus(message) {
-        audioStatus.textContent = message;
-        audioStatus.classList.add("visible");
-        window.clearTimeout(toastTimer);
-        toastTimer = window.setTimeout(() => audioStatus.classList.remove("visible"), 2600);
-      }
       function updatePlayButton() {
         const playing = !audioPlayer.paused;
         playIcon.textContent = playing ? "Ⅱ" : "▶";
-        playLabel.textContent = playing ? "暂停" : "播放";
         playButton.setAttribute("aria-label", playing ? "暂停音乐" : "播放音乐");
+        playButton.title = playing ? "暂停音乐" : "播放音乐";
       }
       function playTrack(index) {
         if (!audioQueue.length) return;
         currentTrack = (index + audioQueue.length) % audioQueue.length;
         trackSelect.value = String(currentTrack);
         audioPlayer.src = audioQueue[currentTrack].url;
-        audioPlayer.play().then(() => {
-          showAudioStatus("正在播放 · " + audioQueue[currentTrack].name);
+        audioPlayer.play().then(updatePlayButton).catch(() => {
+          screenReaderStatus.textContent = "无法播放所选音频，请选择其他本地文件。";
           updatePlayButton();
-        }).catch(() => {
-          updatePlayButton();
-          showAudioStatus("无法播放该音频，请选择其他本地文件");
         });
       }
       audioFiles.addEventListener("change", () => {
@@ -946,7 +421,7 @@
           option.textContent = track.name;
           return option;
         }));
-        showAudioStatus("已添加 " + audioQueue.length + " 首本地音乐 · " + audioQueue[0].name);
+        screenReaderStatus.textContent = "已添加 " + audioQueue.length + " 首本地音乐。";
         playTrack(0);
         audioFiles.value = "";
       });
@@ -967,31 +442,48 @@
         else updatePlayButton();
       });
       audioPlayer.addEventListener("error", () => {
-        if (audioQueue.length) showAudioStatus("音频文件无法解码，请尝试 MP3、M4A 或 WAV");
+        screenReaderStatus.textContent = "音频无法解码，请尝试 MP3、M4A 或 WAV。";
         updatePlayButton();
       });
-      document.getElementById("fullscreen-button").addEventListener("click", async () => {
+
+      const fullscreenButton = document.getElementById("fullscreen-button");
+      const fullscreenIcon = document.getElementById("fullscreen-icon");
+      function fullscreenElement() {
+        return document.fullscreenElement || document.webkitFullscreenElement || null;
+      }
+      async function toggleFullscreen() {
         try {
-          if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
-          else await document.exitFullscreen();
+          if (fullscreenElement()) {
+            const exit = document.exitFullscreen || document.webkitExitFullscreen;
+            if (!exit) throw new Error("Fullscreen exit is unavailable");
+            await exit.call(document);
+            updateFullscreenButton();
+          } else {
+            const request = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+            if (!request) throw new Error("Fullscreen is unavailable");
+            await request.call(document.documentElement);
+            updateFullscreenButton();
+          }
         } catch {
-          showAudioStatus("当前浏览器不支持全屏，或全屏操作未获许可");
+          screenReaderStatus.textContent = "当前浏览器不支持全屏，或全屏操作未获许可。";
         }
-      });
-      document.addEventListener("fullscreenchange", () => {
-        const active = Boolean(document.fullscreenElement);
-        document.getElementById("fullscreen-button").setAttribute("aria-label", active ? "退出全屏" : "进入全屏");
-      });
-      window.addEventListener("resize", resizeCanvases, { passive: true });
+      }
+      function updateFullscreenButton() {
+        const active = Boolean(fullscreenElement());
+        fullscreenButton.setAttribute("aria-label", active ? "退出全屏" : "进入全屏");
+        fullscreenIcon.textContent = active ? "×" : "⛶";
+      }
+      fullscreenButton.addEventListener("click", toggleFullscreen);
+      document.addEventListener("fullscreenchange", updateFullscreenButton);
+      document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
+
+      window.addEventListener("resize", resizeFireworks, { passive: true });
       window.addEventListener("pagehide", () => objectUrls.forEach(url => URL.revokeObjectURL(url)));
-      resizeCanvases();
-      drawSelectedCar();
-      updateCountdown();
-      window.setInterval(updateCountdown, 1000);
+      resizeFireworks();
       showToolbar();
       if (reduceMotion) {
         fireCtx.fillStyle = "rgba(255,222,171,.72)";
-        for (let i = 0; i < 28; i++) {
+        for (let index = 0; index < 28; index++) {
           fireCtx.beginPath();
           fireCtx.arc(Math.random() * window.innerWidth, Math.random() * window.innerHeight * .42, 1.4, 0, Math.PI * 2);
           fireCtx.fill();
