@@ -32,34 +32,52 @@
       overflow: hidden;
       isolation: isolate;
     }
-    .vehicle-picture {
+    .vehicle-art {
       display: none;
       position: absolute;
-      inset: 0;
-      width: min(100vw, 1720px);
-      height: min(88svh, 960px);
-      margin: auto;
-      overflow: hidden;
+      left: 50%;
+      bottom: max(6svh, 24px);
+      margin: 0;
+      width: min(94vw, 1320px);
+      height: min(58svh, 560px);
+      transform: translateX(-50%);
+      pointer-events: none;
+      filter: drop-shadow(0 0 24px rgba(110, 169, 235, .24));
     }
-    .vehicle-picture.active { display: block; }
-    .vehicle-picture picture, .vehicle-picture img {
-      display: block;
+    .vehicle-art.active { display: block; }
+    .vehicle-art[data-model="su7"] { --car-color: #83b9e8; }
+    .vehicle-art[data-model="su7-ultra"] { --car-color: #ffd64a; }
+    .vehicle-art[data-model="yu7"] { --car-color: #84b5a2; }
+    .vehicle-art[data-model="yu7-gt"] { --car-color: #db5d69; }
+    .vehicle-art[data-model="skynomad"] { --car-color: #7dc8c2; }
+    .vehicle-art svg {
       width: 100%;
       height: 100%;
     }
-    .vehicle-picture img {
-      object-fit: contain;
-      object-position: center;
+    .vehicle-art.active svg { animation: car-line-pulse 5s ease-in-out infinite; }
+    @keyframes car-line-pulse {
+      0%, 100% { opacity: .78; filter: drop-shadow(0 0 1px rgba(135,190,255,.14)); }
+      50% { opacity: 1; filter: drop-shadow(0 0 13px rgba(135,190,255,.3)); }
     }
-    #scene-shade {
-      position: fixed;
-      z-index: 2;
-      inset: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse at center, transparent 30%, rgba(8,9,20,.13) 72%, rgba(8,9,20,.58) 100%),
-        linear-gradient(180deg, rgba(8,9,20,.14), transparent 24%, transparent 76%, rgba(8,9,20,.28));
-    }
+    .car-body { fill: rgba(8, 13, 23, .09); stroke: var(--car-color); }
+    .car-line { fill: none; stroke: rgba(207, 223, 242, .88); }
+    .car-detail { fill: none; stroke: rgba(224, 238, 255, .7); }
+    .car-glass { fill: rgba(107, 160, 203, .055); stroke: rgba(198, 226, 255, .64); }
+    .car-lamp { fill: none; stroke: #ff526d; filter: drop-shadow(0 0 7px rgba(255,73,102,.9)); }
+    .car-tire { fill: rgba(5, 8, 15, .55); stroke: rgba(179, 197, 217, .8); }
+    .car-wheel { fill: none; stroke: rgba(207, 220, 237, .65); }
+    .vehicle-art .car-body, .vehicle-art .car-line, .vehicle-art .car-detail,
+    .vehicle-art .car-glass, .vehicle-art .car-lamp, .vehicle-art .car-tire,
+    .vehicle-art .car-wheel { vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+    .vehicle-art .car-body { stroke-width: 2.1; }
+    .vehicle-art .car-line { stroke-width: 1.65; }
+    .vehicle-art .car-detail { stroke-width: 1.15; }
+    .vehicle-art .car-glass { stroke-width: 1.4; }
+    .vehicle-art .car-lamp { stroke-width: 3.2; }
+    .vehicle-art .car-tire { stroke-width: 1.5; }
+    .vehicle-art .car-wheel { stroke-width: 1.15; }
+    .vehicle-art .body-fill { fill: rgba(8, 13, 23, .38); stroke: none; }
+    .vehicle-art .accent-line { stroke: var(--car-color); }
     #fireworks {
       position: fixed;
       z-index: 3;
@@ -78,59 +96,148 @@
       transition: transform .42s cubic-bezier(.2,.8,.2,1), opacity .32s;
     }
     .toolbar-inner {
+      position: relative;
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 7px;
+      justify-content: space-between;
+      gap: 14px;
+      width: min(1120px, 100%);
       max-width: 100%;
-      padding: 8px;
-      border: 1px solid rgba(255,255,255,.14);
-      border-radius: 17px;
-      background: rgba(13,14,29,.72);
-      box-shadow: 0 12px 40px rgba(0,0,0,.25), inset 0 1px rgba(255,255,255,.06);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      padding: 10px 12px;
+      border: 1px solid rgba(157, 191, 255, .24);
+      border-radius: 22px;
+      background:
+        linear-gradient(135deg, rgba(28, 35, 65, .76), rgba(11, 14, 30, .8) 50%, rgba(35, 20, 52, .72));
+      box-shadow: 0 18px 64px rgba(0,0,0,.4), inset 0 1px rgba(255,255,255,.13), 0 0 28px rgba(111,133,255,.1);
+      backdrop-filter: blur(24px) saturate(135%);
+      -webkit-backdrop-filter: blur(24px) saturate(135%);
+    }
+    .toolbar-inner::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      z-index: -1;
+      border-radius: inherit;
+      background: linear-gradient(115deg, rgba(130,190,255,.32), transparent 27%, transparent 70%, rgba(223,128,255,.25));
+      filter: blur(13px);
+      opacity: .7;
+      pointer-events: none;
+    }
+    .model-switcher {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      padding: 4px;
+      border: 1px solid rgba(255,255,255,.075);
+      border-radius: 16px;
+      background: rgba(0,0,0,.17);
     }
     .toolbar-controls {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
       min-width: 0;
+    }
+    .model-option {
+      --model-accent: #9dcaff;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-width: 74px;
+      height: 46px;
+      padding: 0 13px;
+      overflow: hidden;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      color: rgba(231,236,255,.7);
+      background: transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color .22s, background .22s, border-color .22s, box-shadow .22s, transform .22s;
+    }
+    .model-option[data-model="su7"] { --model-accent: #87c4ff; }
+    .model-option[data-model="su7-ultra"] { --model-accent: #ffe15a; }
+    .model-option[data-model="yu7"] { --model-accent: #8bd1b2; }
+    .model-option[data-model="yu7-gt"] { --model-accent: #ff8290; }
+    .model-option[data-model="skynomad"] { --model-accent: #80e0d1; }
+    .model-option:hover { color: #fff; background: rgba(255,255,255,.07); }
+    .model-option[aria-pressed="true"] {
+      color: #fff;
+      border-color: rgba(157,202,255,.28);
+      background: linear-gradient(145deg, rgba(117,169,255,.16), rgba(255,255,255,.055));
+      box-shadow: inset 0 0 18px rgba(139,174,255,.07), 0 0 18px rgba(137,166,255,.1);
+    }
+    .model-option[aria-pressed="true"]::after {
+      content: "";
+      position: absolute;
+      right: 24%;
+      bottom: 0;
+      left: 24%;
+      height: 2px;
+      border-radius: 2px 2px 0 0;
+      background: var(--model-accent);
+      box-shadow: 0 0 9px var(--model-accent);
+    }
+    .model-light {
+      width: 7px;
+      height: 7px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--model-accent);
+      box-shadow: 0 0 10px var(--model-accent);
+      opacity: .7;
+    }
+    .model-option[aria-pressed="true"] .model-light { opacity: 1; }
+    .model-name { font-size: 12px; font-weight: 650; letter-spacing: .035em; }
+    .toolbar-divider {
+      width: 1px;
+      height: 29px;
+      flex: 0 0 auto;
+      background: linear-gradient(transparent, rgba(255,255,255,.2), transparent);
     }
     .tool-button, .icon-picker, .toolbar-select {
       flex: 0 0 auto;
-      height: 38px;
-      border: 1px solid rgba(255,255,255,.14);
-      border-radius: 11px;
+      height: 46px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 12px;
       color: #f5f2ff;
-      background: rgba(255,255,255,.055);
+      background: linear-gradient(150deg, rgba(255,255,255,.09), rgba(255,255,255,.035));
     }
     .tool-button, .icon-picker {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 38px;
+      width: 46px;
       padding: 0;
       cursor: pointer;
-      transition: background .2s, border-color .2s, transform .2s;
+      transition: background .2s, border-color .2s, transform .2s, box-shadow .2s;
     }
     .tool-button:hover, .icon-picker:hover, .toolbar-select:hover {
-      border-color: rgba(255,255,255,.32);
-      background-color: rgba(255,255,255,.12);
+      border-color: rgba(169,198,255,.43);
+      background: linear-gradient(145deg, rgba(130,171,255,.2), rgba(255,255,255,.07));
+      box-shadow: 0 0 16px rgba(118,157,255,.14), inset 0 1px rgba(255,255,255,.12);
     }
-    .tool-button:active, .icon-picker:active { transform: scale(.96); }
+    .tool-button:active, .icon-picker:active, .model-option:active { transform: scale(.96); }
+    .tool-button svg, .icon-picker svg { width: 19px; height: 19px; }
     .tool-button:disabled { opacity: .4; cursor: not-allowed; }
     .icon-picker input { display: none; }
+    .model-option:focus-visible, .tool-button:focus-visible, .icon-picker:focus-within,
+    .toolbar-select:focus-visible { outline: 2px solid rgba(157,202,255,.82); outline-offset: 2px; }
     .toolbar-select {
-      min-width: 0;
-      padding: 0 8px;
+      width: 125px;
+      min-width: 68px;
+      padding: 0 28px 0 10px;
       outline: none;
       cursor: pointer;
       font-size: 12px;
+      color: #eeeafa;
+      background-color: #17192a;
     }
-    #model-select { width: 124px; }
-    #track-select { width: 110px; }
+    #track-select {     width: 124px; }
     .toolbar-wake {
       position: fixed;
       top: max(8px, env(safe-area-inset-top));
@@ -171,89 +278,157 @@
       white-space: nowrap;
       border: 0;
     }
+    @media (max-width: 860px) {
+      .toolbar-inner { flex-direction: column; gap: 7px; padding: 8px; border-radius: 17px; }
+      .model-switcher { width: 100%; justify-content: space-between; gap: 2px; padding: 3px; border-radius: 13px; }
+      .toolbar-divider { display: none; }
+    }
     @media (max-width: 520px) {
       .toolbar { padding-inline: 8px; }
-      .toolbar-inner, .toolbar-controls { gap: 4px; }
-      .toolbar-inner { padding: 6px; border-radius: 14px; }
-      .tool-button, .icon-picker, .toolbar-select { height: 34px; border-radius: 9px; }
-      .tool-button, .icon-picker { width: 34px; }
-      #model-select { width: 92px; padding-inline: 5px; font-size: 11px; }
-      #track-select { width: 78px; padding-inline: 5px; font-size: 10px; }
-      .vehicle-picture { width: 100vw; height: 84svh; }
+      .model-option { min-width: 0; height: 36px; flex: 1; gap: 4px; padding: 0 4px; border-radius: 9px; }
+      .model-light { width: 5px; height: 5px; }
+      .model-name { font-size: 10px; letter-spacing: 0; }
+      .toolbar-controls { gap: 5px; }
+      .toolbar-divider { display: none; }
+      .tool-button, .icon-picker, .toolbar-select { height: 36px; border-radius: 9px; }
+      .tool-button, .icon-picker { width: 36px; }
+      #track-select { width: 84px; padding: 0 21px 0 7px; font-size: 10px; }
+      .vehicle-art { bottom: 9svh; width: 100vw; height: min(48svh, 390px); }
     }
     @media (max-width: 375px) {
       .toolbar { padding-inline: 5px; }
       .toolbar-inner, .toolbar-controls { gap: 3px; }
       .toolbar-inner { padding: 5px; }
-      .tool-button, .icon-picker, .toolbar-select { height: 31px; }
-      .tool-button, .icon-picker { width: 31px; }
-      #model-select { width: 74px; }
+      .tool-button, .icon-picker, .toolbar-select { height: 34px; }
+      .tool-button, .icon-picker { width: 34px; }
       #track-select { width: 62px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition-duration: .01ms !important; }
+      .vehicle-art.active svg { animation: none; }
     }
   </style>
 </head>
 <body>
-  <main id="scene" aria-label="小米汽车与新年焰火">
-    <figure class="vehicle-picture active" data-model="su7">
-      <picture>
-        <source media="(max-width: 760px)" srcset="https://s1.xiaomiev.com/activity-outer-assets/0328/images/su7_20260319/m/6-1.png?x-fds-process=image/resize,w_1080,f_webp,q_88">
-        <img src="https://s1.xiaomiev.com/activity-outer-assets/0328/images/su7_20260319/pc/6-1.png?x-fds-process=image/resize,w_1600,f_webp,q_88" alt="小米 SU7，卡布里蓝" fetchpriority="high">
-      </picture>
+  <main id="scene" aria-label="新年焰火与汽车线稿">
+    <figure class="vehicle-art active" data-model="su7" aria-hidden="true">
+      <svg viewBox="0 0 1000 560" role="presentation">
+        <g transform="translate(0 18)">
+          <path class="body-fill" d="M142 399 112 364 104 319 119 273Q126 251 158 239L257 211Q280 155 350 126Q406 103 500 101Q594 103 650 126Q720 155 743 211L842 239Q874 251 881 273L896 319 888 364 858 399 804 413H196Z"/>
+          <path class="car-body" d="M142 399 112 364 104 319 119 273Q126 251 158 239L257 211Q280 155 350 126Q406 103 500 101Q594 103 650 126Q720 155 743 211L842 239Q874 251 881 273L896 319 888 364 858 399 804 413H196Z"/>
+          <path class="car-glass" d="M291 204Q316 155 369 139Q418 125 500 124Q582 125 631 139Q684 155 709 204L656 218H344Z"/>
+          <path class="car-detail" d="M324 197Q373 179 500 179Q627 179 676 197M500 126V218"/>
+          <path class="car-line" d="M188 245Q301 224 393 222H607Q699 224 812 245M172 289Q297 275 395 275H605Q703 275 828 289"/>
+          <path class="car-line" d="M206 320Q251 307 289 320M711 320Q749 307 794 320M263 383Q380 397 500 397Q620 397 737 383"/>
+          <path class="car-lamp" d="M149 274Q207 259 282 258L292 263 279 276Q208 278 151 291M851 274Q793 259 718 258L708 263 721 276Q792 278 849 291"/>
+          <path class="car-detail" d="M318 306Q411 316 500 316Q589 316 682 306M344 347Q420 355 500 355Q580 355 656 347"/>
+          <path class="car-tire" d="M128 350Q133 313 171 306Q209 300 230 334L235 389Q206 405 177 405L143 392ZM872 350Q867 313 829 306Q791 300 770 334L765 389Q794 405 823 405L857 392Z"/>
+          <path class="car-wheel" d="M151 350Q174 323 205 342L215 379Q187 391 157 381ZM849 350Q826 323 795 342L785 379Q813 391 843 381ZM179 341 202 379M194 333 165 384M821 341 798 379M806 333 835 384"/>
+          <path class="accent-line" d="M284 405Q310 427 352 426M716 405Q690 427 648 426"/>
+          <path class="car-detail" d="M434 381H566L578 390H422Z"/>
+        </g>
+      </svg>
     </figure>
-    <figure class="vehicle-picture" data-model="su7-ultra">
-      <picture>
-        <source media="(max-width: 760px)" srcset="https://s1.xiaomiev.com/activity-outer-assets/0328/images/su7_ultra_20250227/m/5.jpg?x-fds-process=image/resize,w_1080,f_webp,q_88">
-        <img src="https://s1.xiaomiev.com/activity-outer-assets/0328/images/su7_ultra_20250227/pc/5.jpg?x-fds-process=image/resize,w_1600,f_webp,q_88" alt="小米 SU7 Ultra，闪电黄">
-      </picture>
+    <figure class="vehicle-art" data-model="su7-ultra" aria-hidden="true">
+      <svg viewBox="0 0 1000 560" role="presentation">
+        <g transform="translate(0 18)">
+          <path class="body-fill" d="M142 399 112 364 104 319 119 273Q126 251 158 239L257 211Q280 155 350 126Q406 103 500 101Q594 103 650 126Q720 155 743 211L842 239Q874 251 881 273L896 319 888 364 858 399 804 413H196Z"/>
+          <path class="car-body" d="M142 399 112 364 104 319 119 273Q126 251 158 239L257 211Q280 155 350 126Q406 103 500 101Q594 103 650 126Q720 155 743 211L842 239Q874 251 881 273L896 319 888 364 858 399 804 413H196Z"/>
+          <path class="car-line accent-line" d="M202 243 190 216 300 221M798 243 810 216 700 221M184 391Q274 414 355 414M816 391Q726 414 645 414"/>
+          <path class="car-glass" d="M291 204Q316 155 369 139Q418 125 500 124Q582 125 631 139Q684 155 709 204L656 218H344Z"/>
+          <path class="car-detail" d="M324 197Q373 179 500 179Q627 179 676 197M500 126V218M341 220 310 233M659 220 690 233"/>
+          <path class="car-line" d="M188 245Q301 224 393 222H607Q699 224 812 245M172 289Q297 275 395 275H605Q703 275 828 289"/>
+          <path class="car-lamp" d="M149 274Q207 259 282 258L292 263 279 276Q208 278 151 291M851 274Q793 259 718 258L708 263 721 276Q792 278 849 291"/>
+          <path class="car-detail" d="M318 306Q411 316 500 316Q589 316 682 306M344 347Q420 355 500 355Q580 355 656 347"/>
+          <path class="car-tire" d="M128 350Q133 313 171 306Q209 300 230 334L235 389Q206 405 177 405L143 392ZM872 350Q867 313 829 306Q791 300 770 334L765 389Q794 405 823 405L857 392Z"/>
+          <path class="car-wheel" d="M151 350Q174 323 205 342L215 379Q187 391 157 381ZM849 350Q826 323 795 342L785 379Q813 391 843 381ZM179 341 202 379M194 333 165 384M821 341 798 379M806 333 835 384"/>
+          <path class="car-line" d="M267 384 293 412H707L733 384M322 412 305 431H276L293 412M678 412 695 431H724L707 412"/>
+          <path class="car-detail" d="M391 382 364 418M609 382 636 418M442 385H558L568 395H432Z"/>
+        </g>
+      </svg>
     </figure>
-    <figure class="vehicle-picture" data-model="yu7">
-      <picture>
-        <source media="(max-width: 760px)" srcset="https://s1.xiaomiev.com/activity-outer-assets/0328/images/yu7_20260521/m/5-10.jpg?x-fds-process=image/resize,w_1080,f_webp,q_88">
-        <img src="https://s1.xiaomiev.com/activity-outer-assets/0328/images/yu7_20260521/pc/5-10.jpg?x-fds-process=image/resize,w_1600,f_webp,q_88" alt="小米 YU7，靛石绿">
-      </picture>
+    <figure class="vehicle-art" data-model="yu7" aria-hidden="true">
+      <svg viewBox="0 0 1000 560" role="presentation">
+        <g transform="translate(0 4)">
+          <path class="body-fill" d="M132 407 105 373 101 329 116 278Q124 253 158 240L245 211Q264 160 325 124Q390 91 500 90Q610 91 675 124Q736 160 755 211L842 240Q876 253 884 278L899 329 895 373 868 407 815 420H185Z"/>
+          <path class="car-body" d="M132 407 105 373 101 329 116 278Q124 253 158 240L245 211Q264 160 325 124Q390 91 500 90Q610 91 675 124Q736 160 755 211L842 240Q876 253 884 278L899 329 895 373 868 407 815 420H185Z"/>
+          <path class="car-glass" d="M277 207Q305 153 353 132Q406 111 500 111Q594 111 647 132Q695 153 723 207L668 222H332Z"/>
+          <path class="car-detail" d="M320 190Q381 170 500 170Q619 170 680 190M500 113V222"/>
+          <path class="car-line" d="M170 245Q294 226 385 226H615Q706 226 830 245M157 285Q300 272 395 272H605Q700 272 843 285"/>
+          <path class="car-line" d="M222 304Q237 282 263 282Q289 282 304 307M696 307Q711 282 737 282Q763 282 778 304"/>
+          <path class="car-lamp" d="M145 277Q213 261 301 261L319 268 303 283Q213 282 148 296M855 277Q787 261 699 261L681 268 697 283Q787 282 852 296"/>
+          <path class="car-detail" d="M312 323Q407 332 500 332Q593 332 688 323M352 367Q424 375 500 375Q576 375 648 367"/>
+          <path class="car-tire" d="M121 356Q127 315 168 307Q210 300 233 339L239 393Q206 411 174 409L139 397ZM879 356Q873 315 832 307Q790 300 767 339L761 393Q794 411 826 409L861 397Z"/>
+          <path class="car-wheel" d="M149 351Q174 320 208 340L219 380Q187 397 155 383ZM851 351Q826 320 792 340L781 380Q813 397 845 383ZM177 339 205 383M196 332 164 390M823 339 795 383M804 332 836 390"/>
+          <path class="accent-line" d="M197 407 181 426M803 407 819 426M411 396H589"/>
+        </g>
+      </svg>
     </figure>
-    <figure class="vehicle-picture" data-model="yu7-gt">
-      <picture>
-        <source media="(max-width: 760px)" srcset="https://s1.xiaomiev.com/activity-outer-assets/0328/images/yu7_20260521/m/7.jpg?x-fds-process=image/resize,w_1080,f_webp,q_88">
-        <img src="https://s1.xiaomiev.com/activity-outer-assets/0328/images/yu7_20260521/pc/7.jpg?x-fds-process=image/resize,w_1600,f_webp,q_88" alt="小米 YU7 GT，车厘子红">
-      </picture>
+    <figure class="vehicle-art" data-model="yu7-gt" aria-hidden="true">
+      <svg viewBox="0 0 1000 560" role="presentation">
+        <g transform="translate(0 4)">
+          <path class="body-fill" d="M124 409 96 374 92 327 111 273Q122 249 158 236L242 206Q261 157 324 122Q390 89 500 88Q610 89 676 122Q739 157 758 206L842 236Q878 249 889 273L908 327 904 374 876 409 820 422H180Z"/>
+          <path class="car-body" d="M124 409 96 374 92 327 111 273Q122 249 158 236L242 206Q261 157 324 122Q390 89 500 88Q610 89 676 122Q739 157 758 206L842 236Q878 249 889 273L908 327 904 374 876 409 820 422H180Z"/>
+          <path class="car-glass" d="M274 202Q302 149 352 129Q409 107 500 107Q591 107 648 129Q698 149 726 202L670 219H330Z"/>
+          <path class="car-detail" d="M314 186Q379 166 500 166Q621 166 686 186M500 109V219"/>
+          <path class="car-line" d="M158 241Q293 220 385 220H615Q707 220 842 241M148 280Q299 264 395 264H605Q701 264 852 280"/>
+          <path class="car-lamp" d="M135 268Q215 248 310 250L329 261 307 276Q211 272 140 291M865 268Q785 248 690 250L671 261 693 276Q789 272 860 291"/>
+          <path class="car-detail" d="M301 316Q407 326 500 326Q593 326 699 316M347 362Q424 370 500 370Q576 370 653 362"/>
+          <path class="car-tire" d="M112 356Q119 311 164 302Q209 295 235 338L240 395Q207 414 170 411L132 396ZM888 356Q881 311 836 302Q791 295 765 338L760 395Q793 414 830 411L868 396Z"/>
+          <path class="car-wheel" d="M143 351Q171 316 209 339L219 382Q185 399 150 382ZM857 351Q829 316 791 339L781 382Q815 399 850 382ZM174 338 206 383M195 329 162 390M826 338 794 383M805 329 838 390"/>
+          <path class="car-line" d="M225 404 198 432H280L300 411M775 404 802 432H720L700 411M374 394 351 422H649L626 394"/>
+          <path class="car-detail" d="M405 382H595L609 394H391Z"/>
+        </g>
+      </svg>
     </figure>
-    <figure class="vehicle-picture" data-model="skynomad">
-      <picture>
-        <source media="(max-width: 760px)" srcset="https://s1.xiaomiev.com/activity-outer-assets/0328/images/n90/m/1.jpg?x-fds-process=image/resize,w_1080,f_webp,q_88">
-        <img src="https://s1.xiaomiev.com/activity-outer-assets/0328/images/n90/pc/1.jpg?x-fds-process=image/resize,w_1600,f_webp,q_88" alt="小米澎程 N90 Max，SKYNOMAD，远山青">
-      </picture>
+    <figure class="vehicle-art" data-model="skynomad" aria-hidden="true">
+      <svg viewBox="0 0 1000 560" role="presentation">
+        <g transform="translate(0 12)">
+          <path class="body-fill" d="M160 406 124 378 114 339 122 278 147 246 230 224 248 149Q254 123 287 116H713Q746 123 752 149L770 224 853 246 878 278 886 339 876 378 840 406 795 415H205Z"/>
+          <path class="car-body" d="M160 406 124 378 114 339 122 278 147 246 230 224 248 149Q254 123 287 116H713Q746 123 752 149L770 224 853 246 878 278 886 339 876 378 840 406 795 415H205Z"/>
+          <path class="car-glass" d="M272 217 287 142Q290 133 304 133H696Q710 133 713 142L728 217H272Z"/>
+          <path class="car-detail" d="M374 135V218M500 135V218M626 135V218M258 230H742"/>
+          <path class="car-line" d="M169 250 242 234H758L831 250M155 279Q281 262 382 262H618Q719 262 845 279"/>
+          <path class="car-lamp" d="M139 278 127 306 132 342 159 349 171 313 167 279ZM861 278 873 306 868 342 841 349 829 313 833 279Z"/>
+          <path class="car-line" d="M184 364Q311 377 405 377H595Q689 377 816 364"/>
+          <path class="car-tire" d="M134 349Q138 315 170 308Q205 302 226 333L231 387Q201 402 172 401L146 390ZM866 349Q862 315 830 308Q795 302 774 333L769 387Q799 402 828 401L854 390Z"/>
+          <path class="car-wheel" d="M153 348Q174 322 203 338L212 378Q184 390 157 379ZM847 348Q826 322 797 338L788 378Q816 390 843 379ZM178 338 202 379M194 330 163 384M822 338 798 379M806 330 837 384"/>
+          <path class="car-detail" d="M326 306H674M318 331H682M416 390H584"/>
+          <path class="accent-line" d="M217 406 205 427M783 406 795 427"/>
+        </g>
+      </svg>
     </figure>
   </main>
-  <div id="scene-shade" aria-hidden="true"></div>
   <canvas id="fireworks" aria-hidden="true"></canvas>
   <header class="toolbar" id="toolbar">
     <div class="toolbar-inner">
+      <nav class="model-switcher" id="model-switcher" aria-label="选择车型">
+        <button class="model-option" type="button" data-model="su7" aria-pressed="true"><span class="model-light"></span><span class="model-name">SU7</span></button>
+        <button class="model-option" type="button" data-model="su7-ultra" aria-pressed="false"><span class="model-light"></span><span class="model-name">SU7 Ultra</span></button>
+        <button class="model-option" type="button" data-model="yu7" aria-pressed="false"><span class="model-light"></span><span class="model-name">YU7</span></button>
+        <button class="model-option" type="button" data-model="yu7-gt" aria-pressed="false"><span class="model-light"></span><span class="model-name">YU7 GT</span></button>
+        <button class="model-option" type="button" data-model="skynomad" aria-pressed="false"><span class="model-light"></span><span class="model-name">SKYNOMAD</span></button>
+      </nav>
+      <span class="toolbar-divider" aria-hidden="true"></span>
       <div class="toolbar-controls">
         <label class="icon-picker" aria-label="添加本地音乐">
-          <span aria-hidden="true">♫</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
           <input id="audio-files" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac" multiple aria-label="选择一首或多首本地音乐">
         </label>
         <select class="toolbar-select" id="track-select" aria-label="选择音乐" disabled>
-          <option value="">♫</option>
+          <option value="">曲目</option>
         </select>
-        <button class="tool-button" id="previous-button" type="button" aria-label="上一首" disabled>‹</button>
-        <button class="tool-button" id="play-button" type="button" aria-label="播放音乐" disabled>
-          <span id="play-icon" aria-hidden="true">▶</span>
+        <button class="tool-button" id="previous-button" type="button" aria-label="上一首" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14"/><path d="m19 5-10 7 10 7z"/></svg>
         </button>
-        <button class="tool-button" id="next-button" type="button" aria-label="下一首" disabled>›</button>
-        <select class="toolbar-select" id="model-select" aria-label="选择车型">
-          <option value="su7">SU7</option>
-          <option value="su7-ultra">SU7 Ultra</option>
-          <option value="yu7">YU7</option>
-          <option value="yu7-gt">YU7 GT</option>
-          <option value="skynomad">SKYNOMAD</option>
-        </select>
+        <button class="tool-button" id="play-button" type="button" aria-label="播放音乐" disabled>
+          <svg id="play-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg>
+        </button>
+        <button class="tool-button" id="next-button" type="button" aria-label="下一首" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14"/><path d="m5 5 10 7-10 7z"/></svg>
+        </button>
         <button class="tool-button" id="fullscreen-button" type="button" aria-label="进入全屏">
-          <span id="fullscreen-icon" aria-hidden="true">⛶</span>
+          <svg id="fullscreen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
         </button>
       </div>
     </div>
@@ -268,8 +443,8 @@
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const fireCanvas = document.getElementById("fireworks");
       const fireCtx = fireCanvas.getContext("2d");
-      const modelSelect = document.getElementById("model-select");
-      const vehiclePictures = Array.from(document.querySelectorAll(".vehicle-picture"));
+      const modelSwitcher = document.getElementById("model-switcher");
+      const vehiclePictures = Array.from(document.querySelectorAll(".vehicle-art"));
       const audioFiles = document.getElementById("audio-files");
       const audioPlayer = document.getElementById("audio-player");
       const playButton = document.getElementById("play-button");
@@ -294,7 +469,14 @@
         vehiclePictures.forEach(picture => picture.classList.toggle("active", picture === selected));
       }
 
-      modelSelect.addEventListener("change", () => selectModel(modelSelect.value));
+      modelSwitcher.addEventListener("click", event => {
+        const button = event.target.closest("button[data-model]");
+        if (!button) return;
+        selectModel(button.dataset.model);
+        modelSwitcher.querySelectorAll("button[data-model]").forEach(option => {
+          option.setAttribute("aria-pressed", String(option === button));
+        });
+      });
 
       function resizeFireworks() {
         const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -313,39 +495,72 @@
       const bursts = [];
       const rockets = [];
       let lastBurst = 0;
+      let lastRocket = 0;
+      const fireworkColors = ["255,211,135", "255,136,157", "155,211,255", "202,166,255", "255,239,194", "127,231,219"];
+      function spawnBurst(x, y, count) {
+        const color = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
+        bursts.push({
+          x,
+          y,
+          age: 0,
+          color,
+          particles: Array.from({ length: count }, (_, index) => {
+            const angle = Math.PI * 2 * index / count + (Math.random() - .5) * .1;
+            const speed = 1.15 + Math.random() * 4.1;
+            return {
+              x: 0,
+              y: 0,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              life: .85 + Math.random() * .8,
+              size: .8 + Math.random() * 1.5
+            };
+          })
+        });
+      }
       function launchBurst(time) {
         if (!reduceMotion && (time - lastBurst > 850 || bursts.length === 0)) {
-          const colors = ["255,211,135", "255,136,157", "155,211,255", "202,166,255", "255,239,194"];
-          const color = colors[Math.floor(Math.random() * colors.length)];
-          bursts.push({
-            x: window.innerWidth * (.12 + Math.random() * .76),
-            y: window.innerHeight * (.08 + Math.random() * .36),
-            age: 0,
-            color,
-            particles: Array.from({ length: 42 }, (_, index) => {
-              const angle = Math.PI * 2 * index / 42 + (Math.random() - .5) * .09;
-              const speed = 1.1 + Math.random() * 3.2;
-              return { x: 0, y: 0, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: .72 + Math.random() * .55 };
-            })
-          });
+          spawnBurst(
+            window.innerWidth * (.12 + Math.random() * .76),
+            window.innerHeight * (.08 + Math.random() * .36),
+            64 + Math.floor(Math.random() * 24)
+          );
           lastBurst = time;
         }
-        if (!reduceMotion && Math.random() < .08 && rockets.length < 6) {
+        if (!reduceMotion && time - lastRocket > 1450 + Math.random() * 1200 && rockets.length < 3) {
           rockets.push({
             x: window.innerWidth * (.1 + Math.random() * .8),
             y: window.innerHeight + 4,
-            vy: -2 - Math.random() * 2,
-            life: 1
+            targetY: window.innerHeight * (.1 + Math.random() * .34),
+            vy: -5.2 - Math.random() * 2.4,
+            trail: []
           });
+          lastRocket = time;
         }
         fireCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        fireCtx.globalCompositeOperation = "lighter";
         for (let index = rockets.length - 1; index >= 0; index--) {
           const rocket = rockets[index];
+          rocket.trail.push({ x: rocket.x, y: rocket.y });
+          if (rocket.trail.length > 9) rocket.trail.shift();
           rocket.y += rocket.vy;
-          rocket.life -= .008;
-          fireCtx.fillStyle = "rgba(255,222,171," + Math.max(0, rocket.life) + ")";
-          fireCtx.fillRect(rocket.x, rocket.y, 2, 4);
-          if (rocket.life <= 0 || rocket.y < window.innerHeight * .05) rockets.splice(index, 1);
+          rocket.vy += .035;
+          fireCtx.beginPath();
+          rocket.trail.forEach((point, trailIndex) => {
+            if (trailIndex === 0) fireCtx.moveTo(point.x, point.y);
+            else fireCtx.lineTo(point.x, point.y);
+          });
+          fireCtx.strokeStyle = "rgba(255,221,167,.62)";
+          fireCtx.lineWidth = 2;
+          fireCtx.stroke();
+          fireCtx.beginPath();
+          fireCtx.arc(rocket.x, rocket.y, 2.2, 0, Math.PI * 2);
+          fireCtx.fillStyle = "rgba(255,244,218,.95)";
+          fireCtx.fill();
+          if (rocket.y <= rocket.targetY || rocket.vy >= 0) {
+            spawnBurst(rocket.x, rocket.y, 72 + Math.floor(Math.random() * 22));
+            rockets.splice(index, 1);
+          }
         }
         for (let index = bursts.length - 1; index >= 0; index--) {
           const burst = bursts[index];
@@ -357,14 +572,26 @@
             particle.vy = particle.vy * .986 + .025;
             const alpha = Math.max(0, 1 - burst.age / particle.life);
             fireCtx.beginPath();
-            fireCtx.arc(burst.x + particle.x, burst.y + particle.y, 1.4, 0, Math.PI * 2);
+            fireCtx.arc(burst.x + particle.x, burst.y + particle.y, particle.size, 0, Math.PI * 2);
             fireCtx.fillStyle = "rgba(" + burst.color + "," + alpha + ")";
             fireCtx.fill();
           }
           if (burst.age > 1.3) bursts.splice(index, 1);
         }
+        fireCtx.globalCompositeOperation = "source-over";
         if (!reduceMotion) window.requestAnimationFrame(launchBurst);
       }
+      let lastGestureBurst = 0;
+      window.addEventListener("pointerdown", event => {
+        if (event.target.closest(".toolbar, .toolbar-wake")) return;
+        if (!reduceMotion) spawnBurst(event.clientX, event.clientY, 88);
+      }, { passive: true });
+      window.addEventListener("pointermove", event => {
+        if (event.buttons && !reduceMotion && event.timeStamp - lastGestureBurst > 140) {
+          spawnBurst(event.clientX, event.clientY, 24);
+          lastGestureBurst = event.timeStamp;
+        }
+      }, { passive: true });
 
       function showToolbar() {
         document.body.classList.remove("toolbar-hidden");
@@ -383,7 +610,9 @@
 
       function updatePlayButton() {
         const playing = !audioPlayer.paused;
-        playIcon.textContent = playing ? "Ⅱ" : "▶";
+        playIcon.innerHTML = playing
+          ? '<path d="M8 5v14M16 5v14"/>'
+          : '<path d="m8 5 11 7-11 7z"/>';
         playButton.setAttribute("aria-label", playing ? "暂停音乐" : "播放音乐");
         playButton.title = playing ? "暂停音乐" : "播放音乐";
       }
@@ -471,7 +700,9 @@
       function updateFullscreenButton() {
         const active = Boolean(fullscreenElement());
         fullscreenButton.setAttribute("aria-label", active ? "退出全屏" : "进入全屏");
-        fullscreenIcon.textContent = active ? "×" : "⛶";
+        fullscreenIcon.innerHTML = active
+          ? '<path d="m6 6 12 12M18 6 6 18"/>'
+          : '<path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/>';
       }
       fullscreenButton.addEventListener("click", toggleFullscreen);
       document.addEventListener("fullscreenchange", updateFullscreenButton);
